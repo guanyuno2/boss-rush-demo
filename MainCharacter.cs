@@ -6,6 +6,8 @@ public partial class MainCharacter : CharacterBody2D
 	private CollisionShape2D _hitbox;
 	private Area2D _damageArea;
 	private AnimationPlayer _animationPlayer;
+	private Sprite2D _sprite;
+	private float _baseSpriteScaleX;
 	
 	public float gravity = ProjectSettings.GetSetting("physics/2d/default_gravity").AsSingle();
 	public float moveSpeed = 200f;
@@ -17,8 +19,14 @@ public partial class MainCharacter : CharacterBody2D
 	public override void _Ready()
 	{
 		// Lấy các component con
-		_animationPlayer = GetNode<AnimationPlayer>("AnimationPlayer");
-		_hitbox = GetNode<CollisionShape2D>("Hitbox");
+		_animationPlayer = GetNodeOrNull<AnimationPlayer>("AnimationPlayer");
+		_hitbox = GetNodeOrNull<CollisionShape2D>("Hitbox");
+		_sprite = GetNodeOrNull<Sprite2D>("Sprite2D");
+
+		if (_sprite != null)
+		{
+			_baseSpriteScaleX = _sprite.Scale.X;
+		}
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -33,6 +41,11 @@ public partial class MainCharacter : CharacterBody2D
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (_sprite == null || _animationPlayer == null)
+		{
+			return;
+		}
+
 		// Lấy input di chuyển (W/A/S/D hoặc Arrow keys)
 		float moveDirection = 0f;
 		if (Input.IsKeyPressed(Key.D) || Input.IsKeyPressed(Key.Right))
@@ -56,6 +69,12 @@ public partial class MainCharacter : CharacterBody2D
 
 		// Di chuyển theo hướng
 		Velocity = new Vector2(moveDirection * moveSpeed, Velocity.Y);
+
+		// Xoay sprite theo hướng di chuyển
+		if (moveDirection != 0f)
+		{
+			_sprite.Scale = new Vector2(_baseSpriteScaleX * Mathf.Sign(moveDirection), _sprite.Scale.Y);
+		}
 
 		// Phát animation chạy
 		if (moveDirection != 0 && IsOnFloor() && !isAttacking)
