@@ -2,17 +2,16 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-            "label": "build",
-            "command": "D:/Game Developing/Godot_v4.7.1-stable_mono_win64/Godot_v4.7.1-stable_mono_win64.exe",
-            "type": "process",
-            "args": [
-                "--build-solutions",
-                "--path",
-                "${workspaceRoot}",
-                "--no-window",
-                "-q"
-            ],
-            "problemMatcher": "$msCompile"
+            "type": "dotnet",
+			"task": "build",
+			"problemMatcher": [
+				"$msCompile"
+			],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"label": "build"
         }
 	]
 }
